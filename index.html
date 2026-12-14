@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minha Biblioteca de Jogos</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-elev: #121926;
+      --card: #161f30;
+      --card-hover: #1c283e;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --zerado: #22c55e;
+      --jogando: #38bdf8;
+      --pausado: #f59e0b;
+      --nao-iniciado: #94a3b8;
+      --abandonado: #ef4444;
+      --radius: 14px;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #131c2e 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .view-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .view-btn.active {
+      background: var(--accent);
+      color: #06101a;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr repeat(3, minmax(145px, 190px));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .controls { grid-template-columns: 1fr 1fr; }
+      .search-box { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 520px) {
+      .controls { grid-template-columns: 1fr; }
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .input:focus,
+    .select:focus { border-color: var(--accent); }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* MODO GRADE */
+    .grid-catalog {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 480px) {
+      .grid-catalog {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+    }
+
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      background: var(--card-hover);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .cover-wrap {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      width: 100%;
+      background: #0d1320;
+      overflow: hidden;
+    }
+
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      text-align: center;
+      background: linear-gradient(145deg, #1b2840, #0f1726);
+      color: var(--muted);
+      font-size: 0.82rem;
+      gap: 6px;
+    }
+
+    .cover-fallback strong {
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .card-body {
+      padding: 11px 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.28;
+    }
+
+    .card-edition {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 4px;
+      font-size: 0.75rem;
+    }
+
+    .tag {
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--nao-iniciado);
+      flex-shrink: 0;
+    }
+
+    .status-zerado .dot { background: var(--zerado); }
+    .status-jogando .dot { background: var(--jogando); }
+    .status-pausado .dot { background: var(--pausado); }
+    .status-abandonado .dot { background: var(--abandonado); }
+
+    /* MODO CARROSSEL CENTRALIZADO */
+    .carousel-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      padding: 8px 0 12px;
+    }
+
+    .carousel-stage {
+      position: relative;
+      width: 100%;
+      max-width: 980px;
+      min-height: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .carousel-track {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      width: 100%;
+      padding: 12px 48px;
+    }
+
+    .carousel-slide {
+      flex: 0 0 auto;
+      width: 170px;
+      opacity: 0.42;
+      transform: scale(0.86);
+      transition: all 0.28s ease;
+      cursor: pointer;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .carousel-slide.center {
+      width: min(300px, 70vw);
+      opacity: 1;
+      transform: scale(1);
+      border-color: var(--accent);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      z-index: 2;
+    }
+
+    @media (max-width: 640px) {
+      .carousel-slide:not(.center) { display: none; }
+      .carousel-track { padding: 10px 42px; }
+    }
+
+    .carousel-slide .cover-wrap { aspect-ratio: 2 / 3; }
+
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.88);
+      color: var(--text);
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-arrow:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .nav-arrow.prev { left: 6px; }
+    .nav-arrow.next { right: 6px; }
+
+    .spotlight-details {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .spotlight-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .spotlight-title {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.4vw, 1.55rem);
+    }
+
+    .spotlight-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .spotlight-obs {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .carousel-counter {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* MODAL DE DETALHES (MODO GRADE) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 640px;
+      width: 100%;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    @media (max-width: 560px) {
+      .modal-card {
+        grid-template-columns: 1fr;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .modal-cover { max-height: 300px; }
+    }
+
+    .modal-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-content {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 18px;
+      color: var(--muted);
+      background: var(--bg-elev);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Minha Biblioteca de Jogos</h1>
+        <p>Catálogo unificado • PC e Consoles</p>
+      </div>
+
+      <div class="view-switcher" role="group" aria-label="Modo de visualização">
+        <button id="btnGrid" class="view-btn active" type="button">▦ Grade</button>
+        <button id="btnCarousel" class="view-btn" type="button">◫ Carrossel</button>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Filtros">
+      <input
+        id="searchInput"
+        class="input search-box"
+        type="search"
+        placeholder="Buscar por nome ou edição..."
+        autocomplete="off"
+      />
+      <select id="filterPlataforma" class="select" aria-label="Filtrar por plataforma">
+        <option value="">Todas as plataformas</option>
+      </select>
+      <select id="filterConsole" class="select" aria-label="Filtrar por console">
+        <option value="">Todos os consoles</option>
+      </select>
+      <select id="filterStatus" class="select" aria-label="Filtrar por status">
+        <option value="">Todos os status</option>
+      </select>
+    </section>
+
+    <div class="stats-bar">
+      <span id="resultCount">Carregando biblioteca...</span>
+      <button id="btnReset" class="reset-btn" type="button">Limpar filtros</button>
+    </div>
+
+    <main id="gridView" class="view-section active"></main>
+
+    <section id="carouselView" class="view-section" aria-label="Visualização em carrossel">
+      <div class="carousel-wrapper">
+        <div id="carouselStage" class="carousel-stage">
+          <button id="prevSlide" class="nav-arrow prev" type="button" aria-label="Jogo anterior">‹</button>
+          <div id="carouselTrack" class="carousel-track"></div>
+          <button id="nextSlide" class="nav-arrow next" type="button" aria-label="Próximo jogo">›</button>
+        </div>
+        <div id="spotlightDetails" class="spotlight-details"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div id="modalCover" class="modal-cover"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modalTitle"></h2>
+          <button id="closeModal" class="close-btn" type="button" aria-label="Fechar">×</button>
+        </div>
+        <div id="modalBadges" class="spotlight-badges"></div>
+        <p id="modalObs" class="spotlight-obs"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allGames = [];
+    let filteredGames = [];
+    let currentMode = "grid";
+    let carouselIndex = 0;
+
+    const els = {
+      btnGrid: document.getElementById("btnGrid"),
+      btnCarousel: document.getElementById("btnCarousel"),
+      searchInput: document.getElementById("searchInput"),
+      filterPlataforma: document.getElementById("filterPlataforma"),
+      filterConsole: document.getElementById("filterConsole"),
+      filterStatus: document.getElementById("filterStatus"),
+      resultCount: document.getElementById("resultCount"),
+      btnReset: document.getElementById("btnReset"),
+      gridView: document.getElementById("gridView"),
+      carouselView: document.getElementById("carouselView"),
+      carouselStage: document.getElementById("carouselStage"),
+      carouselTrack: document.getElementById("carouselTrack"),
+      prevSlide: document.getElementById("prevSlide"),
+      nextSlide: document.getElementById("nextSlide"),
+      spotlightDetails: document.getElementById("spotlightDetails"),
+      modal: document.getElementById("detailModal"),
+      modalCover: document.getElementById("modalCover"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalBadges: document.getElementById("modalBadges"),
+      modalObs: document.getElementById("modalObs"),
+      closeModal: document.getElementById("closeModal"),
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function statusClass(status) {
+      const s = String(status || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .trim();
+      if (s.includes("zerado") || s.includes("concluido")) return "status-zerado";
+      if (s.includes("jogando")) return "status-jogando";
+      if (s.includes("pausado")) return "status-pausado";
+      if (s.includes("abandonado")) return "status-abandonado";
+      return "status-nao-iniciado";
+    }
+
+    function renderCover(game) {
+      const src = (game.capa || "").trim();
+      const nomeEsc = escapeHtml(game.nome);
+      if (!src) {
+        return `<div class="cover-fallback"><span>Sem capa</span><strong>${nomeEsc}</strong></div>`;
+      }
+      return `
+        <img
+          src="${escapeHtml(src)}"
+          alt="${nomeEsc}"
+          loading="lazy"
+          onerror="this.replaceWith(Object.assign(document.createElement('div'), { className: 'cover-fallback', innerHTML: '<span>Capa indisponível</span><strong>${nomeEsc}</strong>' }))"
+        />
+      `;
+    }
+
+    function populateFilters(games) {
+      const fillSelect = (selectEl, field) => {
+        const current = selectEl.value;
+        const values = [...new Set(games.map((g) => (g[field] || "").trim()).filter(Boolean))].sort((a, b) =>
+          a.localeCompare(b, "pt-BR")
+        );
+        const firstOption = selectEl.options[0].outerHTML;
+        selectEl.innerHTML =
+          firstOption +
+          values.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+        if (values.includes(current)) selectEl.value = current;
+      };
+
+      fillSelect(els.filterPlataforma, "plataforma");
+      fillSelect(els.filterConsole, "console");
+      fillSelect(els.filterStatus, "status");
+    }
+
+    function applyFilters() {
+      const q = els.searchInput.value.trim().toLowerCase();
+      const plat = els.filterPlataforma.value;
+      const cons = els.filterConsole.value;
+      const stat = els.filterStatus.value;
+
+      filteredGames = allGames.filter((g) => {
+        const matchText =
+          !q ||
+          String(g.nome || "").toLowerCase().includes(q) ||
+          String(g.edicao || "").toLowerCase().includes(q);
+        const matchPlat = !plat || g.plataforma === plat;
+        const matchCons = !cons || g.console === cons;
+        const matchStat = !stat || g.status === stat;
+        return matchText && matchPlat && matchCons && matchStat;
+      });
+
+      carouselIndex = 0;
+      els.resultCount.textContent = `Exibindo ${filteredGames.length} de ${allGames.length} jogos`;
+      renderActiveView();
+    }
+
+    function renderGrid() {
+      if (!filteredGames.length) {
+        els.gridView.innerHTML = `<div class="empty-state">Nenhum jogo encontrado com os filtros atuais.</div>`;
+        return;
+      }
+
+      els.gridView.innerHTML = `
+        <div class="grid-catalog">
+          ${filteredGames
+            .map(
+              (g, idx) => `
+            <article class="game-card" data-idx="${idx}" tabindex="0">
+              <div class="cover-wrap">${renderCover(g)}</div>
+              <div class="card-body">
+                <h2 class="card-title">${escapeHtml(g.nome)}</h2>
+                ${g.edicao ? `<div class="card-edition">${escapeHtml(g.edicao)}</div>` : ""}
+                <div class="card-meta">
+                  ${g.plataforma ? `<span class="tag">${escapeHtml(g.plataforma)}</span>` : ""}
+                  ${g.console ? `<span class="tag">${escapeHtml(g.console)}</span>` : ""}
+                  ${g.ano ? `<span class="tag">${escapeHtml(g.ano)}</span>` : ""}
+                </div>
+                <div class="status-badge ${statusClass(g.status)}">
+                  <span class="dot"></span>
+                  <span>${escapeHtml(g.status || "Nao iniciado")}</span>
+                </div>
+              </div>
+            </article>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+
+      els.gridView.querySelectorAll(".game-card").forEach((card) => {
+        const open = () => openModal(filteredGames[Number(card.dataset.idx)]);
+        card.addEventListener("click", open);
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        });
+      });
+    }
+
+    function renderCarousel() {
+      if (!filteredGames.length) {
+        els.carouselTrack.innerHTML = "";
+        els.spotlightDetails.innerHTML = `<div class="empty-state">Nenhum jogo encontrado com os filtros atuais.</div>`;
+        return;
+      }
+
+      const len = filteredGames.length;
+      carouselIndex = ((carouselIndex % len) + len) % len;
+
+      const offsets = [-2, -1, 0, 1, 2];
+      const slidesHtml = offsets
+        .map((offset) => {
+          if (len === 1 && offset !== 0) return "";
+          const idx = (((carouselIndex + offset) % len) + len) % len;
+          const g = filteredGames[idx];
+          const isCenter = offset === 0;
+          return `
+            <div class="carousel-slide ${isCenter ? "center" : ""}" data-target-idx="${idx}" title="${escapeHtml(g.nome)}">
+              <div class="cover-wrap">${renderCover(g)}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      els.carouselTrack.innerHTML = slidesHtml;
+      els.carouselTrack.querySelectorAll(".carousel-slide").forEach((slide) => {
+        slide.addEventListener("click", () => {
+          carouselIndex = Number(slide.dataset.targetIdx);
+          renderCarousel();
+        });
+      });
+
+      const atual = filteredGames[carouselIndex];
+      els.spotlightDetails.innerHTML = `
+        <div class="spotlight-top">
+          <h2 class="spotlight-title">${escapeHtml(atual.nome)}</h2>
+          <div class="status-badge ${statusClass(atual.status)}">
+            <span class="dot"></span>
+            <span>${escapeHtml(atual.status || "Nao iniciado")}</span>
+          </div>
+        </div>
+        <div class="spotlight-badges">
+          ${atual.edicao ? `<span class="tag">Edição: ${escapeHtml(atual.edicao)}</span>` : ""}
+          ${atual.plataforma ? `<span class="tag">Plataforma: ${escapeHtml(atual.plataforma)}</span>` : ""}
+          ${atual.console ? `<span class="tag">Console: ${escapeHtml(atual.console)}</span>` : ""}
+          ${atual.ano ? `<span class="tag">Ano: ${escapeHtml(atual.ano)}</span>` : ""}
+        </div>
+        <p class="spotlight-obs">${
+          atual.observacoes ? escapeHtml(atual.observacoes) : "Sem observações registradas para este jogo."
+        }</p>
+        <div class="carousel-counter">Jogo ${carouselIndex + 1} de ${len}</div>
+      `;
+    }
+
+    function renderActiveView() {
+      if (currentMode === "grid") {
+        els.gridView.classList.add("active");
+        els.carouselView.classList.remove("active");
+        renderGrid();
+      } else {
+        els.gridView.classList.remove("active");
+        els.carouselView.classList.add("active");
+        renderCarousel();
+      }
+    }
+
+    function openModal(game) {
+      if (!game) return;
+      els.modalCover.innerHTML = renderCover(game);
+      els.modalTitle.textContent = game.nome;
+      els.modalBadges.innerHTML = `
+        ${game.edicao ? `<span class="tag">${escapeHtml(game.edicao)}</span>` : ""}
+        ${game.plataforma ? `<span class="tag">${escapeHtml(game.plataforma)}</span>` : ""}
+        ${game.console ? `<span class="tag">${escapeHtml(game.console)}</span>` : ""}
+        ${game.ano ? `<span class="tag">${escapeHtml(game.ano)}</span>` : ""}
+        <span class="status-badge ${statusClass(game.status)}">
+          <span class="dot"></span>
+          <span>${escapeHtml(game.status || "Nao iniciado")}</span>
+        </span>
+      `;
+      els.modalObs.textContent = game.observacoes || "Sem observações.";
+      els.modal.classList.add("open");
+    }
+
+    function closeModal() {
+      els.modal.classList.remove("open");
+    }
+
+    els.btnGrid.addEventListener("click", () => {
+      currentMode = "grid";
+      els.btnGrid.classList.add("active");
+      els.btnCarousel.classList.remove("active");
+      renderActiveView();
+    });
+
+    els.btnCarousel.addEventListener("click", () => {
+      currentMode = "carousel";
+      els.btnCarousel.classList.add("active");
+      els.btnGrid.classList.remove("active");
+      renderActiveView();
+    });
+
+    els.prevSlide.addEventListener("click", () => {
+      carouselIndex -= 1;
+      renderCarousel();
+    });
+
+    els.nextSlide.addEventListener("click", () => {
+      carouselIndex += 1;
+      renderCarousel();
+    });
+
+    let touchStartX = 0;
+    els.carouselStage.addEventListener(
+      "touchstart",
+      (e) => { touchStartX = e.changedTouches[0].screenX; },
+      { passive: true }
+    );
+    els.carouselStage.addEventListener(
+      "touchend",
+      (e) => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diff) > 40) {
+          carouselIndex += diff < 0 ? 1 : -1;
+          renderCarousel();
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener("keydown", (e) => {
+      if (els.modal.classList.contains("open")) {
+        if (e.key === "Escape") closeModal();
+        return;
+      }
+      if (currentMode === "carousel" && document.activeElement.tagName !== "INPUT") {
+        if (e.key === "ArrowLeft") {
+          carouselIndex -= 1;
+          renderCarousel();
+        } else if (e.key === "ArrowRight") {
+          carouselIndex += 1;
+          renderCarousel();
+        }
+      }
+    });
+
+    [els.searchInput, els.filterPlataforma, els.filterConsole, els.filterStatus].forEach((el) => {
+      el.addEventListener("input", applyFilters);
+      el.addEventListener("change", applyFilters);
+    });
+
+    els.btnReset.addEventListener("click", () => {
+      els.searchInput.value = "";
+      els.filterPlataforma.value = "";
+      els.filterConsole.value = "";
+      els.filterStatus.value = "";
+      applyFilters();
+    });
+
+    els.closeModal.addEventListener("click", closeModal);
+    els.modal.addEventListener("click", (e) => {
+      if (e.target === els.modal) closeModal();
+    });
+
+    fetch("./jogos.json", { cache: "no-store" })
+      .then((res) => {
+        if (!res.ok) throw new Error("Falha ao carregar jogos.json");
+        return res.json();
+      })
+      .then((data) => {
+        allGames = Array.isArray(data) ? data : [];
+        populateFilters(allGames);
+        applyFilters();
+      })
+      .catch((err) => {
+        els.resultCount.textContent = "Erro ao carregar dados";
+        els.gridView.innerHTML = `
+          <div class="empty-state">
+            Não foi possível ler <strong>jogos.json</strong>.<br />
+            Se estiver abrindo direto do computador, rode um servidor local na pasta (ex.: <code>python -m http.server 8000</code>) e acesse <code>http://localhost:8000</code>.
+            <br /><small>${escapeHtml(err.message)}</small>
+          </div>
+        `;
+      });
+  </script>
+</body>
+</html>
