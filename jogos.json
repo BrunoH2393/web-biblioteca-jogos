@@ -6158,5 +6158,21 @@
     "capa": "capas/efootball-pes-2020.jpg",
     "observacoes": "",
     "status_capa": "OK"
+  },
+  {
+    "_linha": 390,
+    "codigo": 386,
+    "data_adq": "",
+    "nome": "DOOM Eternal Standard Edition",
+    "edicao": "Standard Edition",
+    "plataforma": "Microsoft",
+    "console": "PC",
+    "ano": "",
+    "classe": "Original",
+    "tipo_de_midia": "Digital",
+    "status": "Nao iniciado",
+    "capa": "capas/doom-eternal.jpg",
+    "observacoes": "",
+    "status_capa": "OK"
   }
 ]
