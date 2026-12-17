@@ -6190,5 +6190,37 @@
     "capa": "capas/my-time-at-sandrock.jpg",
     "observacoes": "",
     "status_capa": "OK"
+  },
+  {
+    "_linha": 392,
+    "codigo": 388,
+    "data_adq": "17/12/2026",
+    "nome": "BLEACH Rebirth of Souls",
+    "edicao": "Standard Edition",
+    "plataforma": "Steam",
+    "console": "PC",
+    "ano": "",
+    "classe": "Original",
+    "tipo_de_midia": "Digital",
+    "status": "Nao iniciado",
+    "capa": "capas/bleach-rebirth-of-souls.jpg",
+    "observacoes": "",
+    "status_capa": "OK"
+  },
+  {
+    "_linha": 393,
+    "codigo": 389,
+    "data_adq": "17/12/2026",
+    "nome": "Dying Light Essentials Edition",
+    "edicao": "Essentials Edition",
+    "plataforma": "Steam",
+    "console": "PC",
+    "ano": "",
+    "classe": "Original",
+    "tipo_de_midia": "Digital",
+    "status": "Nao iniciado",
+    "capa": "capas/dying-light-essentials-edition.jpg",
+    "observacoes": "",
+    "status_capa": "OK"
   }
 ]
