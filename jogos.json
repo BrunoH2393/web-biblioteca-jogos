@@ -6174,5 +6174,21 @@
     "capa": "capas/doom-eternal.jpg",
     "observacoes": "",
     "status_capa": "OK"
+  },
+  {
+    "_linha": 391,
+    "codigo": 387,
+    "data_adq": "17/12/2026",
+    "nome": "My Time at Sandrock",
+    "edicao": "",
+    "plataforma": "Epic",
+    "console": "PC",
+    "ano": "",
+    "classe": "Original",
+    "tipo_de_midia": "Digital",
+    "status": "Nao iniciado",
+    "capa": "capas/my-time-at-sandrock.jpg",
+    "observacoes": "",
+    "status_capa": "OK"
   }
 ]
