@@ -6558,5 +6558,53 @@
     "capa": "capas/deathloop.jpg",
     "observacoes": "",
     "status_capa": "OK"
+  },
+  {
+    "_linha": 415,
+    "codigo": 411,
+    "data_adq": "28/12/2026",
+    "nome": "Monument Valley 3",
+    "edicao": "",
+    "plataforma": "Epic",
+    "console": "PC",
+    "ano": "",
+    "classe": "Original",
+    "tipo_de_midia": "Digital",
+    "status": "Nao iniciado",
+    "capa": "capas/monument-valley-3.jpg",
+    "observacoes": "",
+    "status_capa": "OK"
+  },
+  {
+    "_linha": 416,
+    "codigo": 412,
+    "data_adq": "28/12/2026",
+    "nome": "Alien: Isolation",
+    "edicao": "",
+    "plataforma": "Epic",
+    "console": "PC",
+    "ano": "",
+    "classe": "Original",
+    "tipo_de_midia": "Digital",
+    "status": "Nao iniciado",
+    "capa": "capas/alien-isolation.jpg",
+    "observacoes": "",
+    "status_capa": "OK"
+  },
+  {
+    "_linha": 417,
+    "codigo": 413,
+    "data_adq": "28/12/2026",
+    "nome": "Together After Dark",
+    "edicao": "",
+    "plataforma": "Epic",
+    "console": "PC",
+    "ano": "",
+    "classe": "Original",
+    "tipo_de_midia": "Digital",
+    "status": "Nao iniciado",
+    "capa": "capas/together-after-dark.jpg",
+    "observacoes": "",
+    "status_capa": "OK"
   }
 ]
